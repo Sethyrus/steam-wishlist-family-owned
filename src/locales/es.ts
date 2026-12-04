@@ -1,0 +1,18 @@
+export default {
+  widgetToggle: '👪 Familia',
+  widgetToggleCount: '👪 Familia ({count})',
+  widgetUpdated: 'Actualizado {when}. Pulsa para refrescar.',
+  widgetHeadOne: '1 juego de tu wishlist ya lo tiene tu familia',
+  widgetHeadMany: '{count} juegos de tu wishlist ya los tiene tu familia',
+  widgetEmpty: 'Ninguno por ahora.',
+  widgetErrorWishlist: 'No se pudo leer tu wishlist',
+  widgetErrorRefresh: 'No se pudo refrescar; inténtalo más tarde',
+  badgeExcludedSuffix: '(no prestable)',
+  badgeTip: 'Lo tiene alguien de tu Familia de Steam',
+  badgeExcludedTip: 'Steam excluye este juego del préstamo familiar',
+  timeJustNow: 'hace un momento',
+  timeMinutes: 'hace {count} min',
+  timeHours: 'hace {count} h',
+  localeAuto: 'Automático',
+  localeLabel: 'Idioma',
+} as const;

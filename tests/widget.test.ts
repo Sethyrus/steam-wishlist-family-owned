@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { safeAvatar } from '../src/lib/avatar';
 import { isOwnWishlist } from '../src/lib/own-wishlist';
 import type { FamilyData } from '../src/lib/types';
@@ -64,7 +65,23 @@ describe('mountWidget', () => {
   it('muestra un error si falla la lectura de la wishlist', async () => {
     mountWidget(document, { getData: () => data(), loadWishlist: async () => Promise.reject(new Error('x')), refresh: async () => {} });
     await flush();
-    expect(document.querySelector('.fo-head')!.textContent).toBe('No se pudo leer tu wishlist');
+    expect(document.querySelector('.fo-title')!.textContent).toBe('No se pudo leer tu wishlist');
+  });
+
+  it('cambia el idioma desde el panel y lo guarda', async () => {
+    mountWidget(document, { getData: () => data(), loadWishlist: async () => ['100', '200', '300'], refresh: async () => {} });
+    await flush();
+
+    const select = document.querySelector<HTMLSelectElement>('#family-owned-widget .fo-lang');
+    expect(select).not.toBeNull();
+    select!.value = 'en';
+    select!.dispatchEvent(new Event('change'));
+
+    await vi.waitFor(() => expect(document.querySelector('button')!.textContent).toBe('👪 Family (2)'));
+    expect((await fakeBrowser.storage.local.get('uiLocale')).uiLocale).toBe('en');
+    const current = document.querySelector<HTMLSelectElement>('#family-owned-widget .fo-lang')!;
+    expect(current.value).toBe('en');
+    expect(current.selectedOptions[0]?.textContent).toBe('English');
   });
 });
 

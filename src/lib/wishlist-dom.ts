@@ -1,4 +1,5 @@
 import { avatarImg } from './avatar';
+import { getActiveLocale, t } from './i18n';
 import type { FamilyData } from './types';
 
 const APP_RE = /\/app\/(\d+)/;
@@ -76,9 +77,10 @@ function badgeInfo(data: FamilyData, appid: string) {
   const entry = data.index[appid];
   if (!entry) return null;
   const owners = entry.owners.map((id) => ({ name: data.members[id]?.name ?? `…${id.slice(-4)}`, avatar: data.members[id]?.avatar }));
-  const sig = JSON.stringify([appid, entry.excluded, owners]);
-  const text = `${owners.map((o) => o.name).join(', ')}${entry.excluded ? ' (no prestable)' : ''}`;
-  const tip = entry.excluded ? 'Steam excluye este juego del préstamo familiar' : 'Lo tiene alguien de tu Familia de Steam';
+  // El idioma forma parte de la firma para que un cambio de idioma repinte el badge.
+  const sig = JSON.stringify([appid, entry.excluded, owners, getActiveLocale()]);
+  const text = `${owners.map((o) => o.name).join(', ')}${entry.excluded ? ` ${t('badgeExcludedSuffix')}` : ''}`;
+  const tip = entry.excluded ? t('badgeExcludedTip') : t('badgeTip');
   return { entry, owners, sig, text, tip };
 }
 

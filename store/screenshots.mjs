@@ -67,6 +67,12 @@ try {
   await page.locator('#family-owned-widget .fo-ghost').click(); // fuerza datos nuevos (ficticios) en la caché de la copia
   await page.waitForFunction(() => document.querySelector('#family-owned-widget .fo-ghost')?.textContent === '↻', null, { timeout: 60_000 });
 
+  // Las capturas de la ficha están en español, independientemente del idioma guardado en el perfil.
+  await page.locator('#family-owned-widget button').first().click(); // abrir panel
+  await page.locator('#family-owned-widget .fo-lang').selectOption('es');
+  await page.waitForFunction(() => document.querySelector('#family-owned-widget button')?.textContent?.includes('Familia'));
+  await page.locator('#family-owned-widget button').first().click(); // cerrar panel
+
   const names = new Set(Object.values(FAKE).map((f) => f[0]));
   const assertFake = async () => {
     const shown = await page.evaluate(() => [...document.querySelectorAll('[data-family-owned], #family-owned-widget .fo-owners')].map((e) => e.textContent ?? ''));

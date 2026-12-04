@@ -111,7 +111,7 @@ test('el panel de familia cuenta bien, se abre y se puede refrescar', async () =
 
   await page.goto('https://store.steampowered.com/wishlist/', { waitUntil: 'networkidle' });
   const toggle = page.locator('#family-owned-widget button').first();
-  await expect(toggle).toHaveText(`👪 Familia (${expected})`, { timeout: 20_000 });
+  await expect(toggle).toContainText(`(${expected})`, { timeout: 20_000 });
 
   await toggle.click();
   const items = page.locator('#family-owned-widget .fo-item');
@@ -124,6 +124,25 @@ test('el panel de familia cuenta bien, se abre y se puede refrescar', async () =
 
   await page.locator('#family-owned-widget .fo-ghost').click();
   await expect(page.locator('#family-owned-widget .fo-ghost')).toHaveText('↻', { timeout: 30_000 });
-  await expect(page.locator('#family-owned-widget .fo-head')).not.toContainText('No se pudo');
+  await expect(page.locator('#family-owned-widget .fo-head')).toContainText(String(expected));
   await expect(items).toHaveCount(expected);
+});
+
+test('el idioma se cambia desde el panel y se recuerda', async () => {
+  await page.goto('https://store.steampowered.com/wishlist/', { waitUntil: 'networkidle' });
+  const toggle = page.locator('#family-owned-widget button').first();
+  await expect(toggle).toBeVisible({ timeout: 20_000 });
+  await toggle.click();
+
+  await page.locator('#family-owned-widget .fo-lang').selectOption('en');
+  await expect(toggle).toContainText('Family');
+  await expect(page.locator('#family-owned-widget .fo-head')).toContainText(/games|game/i);
+
+  await page.reload({ waitUntil: 'networkidle' });
+  await expect(page.locator('#family-owned-widget button').first()).toContainText('Family', { timeout: 20_000 });
+
+  // Deja el perfil en español para futuras ejecuciones.
+  await page.locator('#family-owned-widget button').first().click();
+  await page.locator('#family-owned-widget .fo-lang').selectOption('es');
+  await expect(page.locator('#family-owned-widget button').first()).toContainText('Familia');
 });

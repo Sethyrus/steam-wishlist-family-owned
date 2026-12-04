@@ -1,4 +1,5 @@
 import { loadCache, saveCache } from '@/lib/cache';
+import { initLocale } from '@/lib/i18n';
 import { isOwnWishlist } from '@/lib/own-wishlist';
 import { getSessionToken } from '@/lib/session';
 import { fetchFamilyData, fetchOwnWishlist } from '@/lib/steam-api';
@@ -8,6 +9,7 @@ import { applyBadges } from '@/lib/wishlist-dom';
 export default defineContentScript({
   matches: ['https://store.steampowered.com/wishlist/*'],
   async main() {
+    await initLocale();
     let data = await loadCache();
     if (!data) {
       try {
@@ -35,6 +37,7 @@ export default defineContentScript({
     if (await isOwnWishlist(location.pathname, data.self)) {
       mountWidget(document, {
         getData: () => data!,
+        onLocaleChange: () => run(),
         loadWishlist: async () => (await fetchOwnWishlist(fetch, getSessionToken)) ?? [],
         refresh: async () => {
           const fresh = await fetchFamilyData(fetch, getSessionToken);
