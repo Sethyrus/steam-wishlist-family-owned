@@ -18,5 +18,5 @@ Extensión MV3 (WXT + TypeScript) para Chrome/Chromium, de uso personal. En `sto
 - `findRows` debe ignorar nuestra propia UI (`#family-owned-widget`, badges): si no, los badges se multiplican sin límite (hubo un bug así; hay un test de regresión).
 - Todo texto/URL que venga de Steam (nombres, avatares) se inserta con `textContent`/`src` validado, nunca con `innerHTML`.
 - No ocultar filas de la wishlist con CSS (lista virtualizada).
-- No añadir `host_permissions`: el content script ya hace fetch con el CORS de la página.
+- La cookie de sesión (`steamLoginSecure`, HttpOnly) solo se lee en el background con `browser.cookies` (permisos `cookies` + `host_permissions` de `store.steampowered.com`) y se usa en memoria; nunca se guarda ni se loguea. No añadir otros `host_permissions`.
 - Referencia: `docs/SPEC.md`, `docs/steam-api.md`, `docs/PLAN.md`, `docs/adr/`.

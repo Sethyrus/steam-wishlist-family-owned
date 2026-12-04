@@ -2,13 +2,14 @@
 
 Fuentes: SteamTracking (protobufs), steamapi.xpaw.me, código de Lutris y Augmented Steam.
 
-1. Token: `GET https://store.steampowered.com/pointssummary/ajaxgetasyncconfig` (con cookies) → `data.webapi_token`.
+1. Token: cookie HttpOnly `steamLoginSecure` de `store.steampowered.com` (`steamid||JWT`, `aud: ["web:store"]`). El background la lee con `browser.cookies.get` (permisos `cookies` + `host_permissions` de la tienda) y usa el JWT como `access_token`.
 2. Grupo: `GET https://api.steampowered.com/IFamilyGroupsService/GetFamilyGroupForUser/v1/?access_token=…` → `family_groupid`.
 3. Biblioteca: `GET https://api.steampowered.com/IFamilyGroupsService/GetSharedLibraryApps/v1/?access_token=…&family_groupid=…&include_own=true&include_excluded=true` → `apps[] {appid, owner_steamids[], exclude_reason, …}`.
 4. Wishlist (datos iniciales): `SSR.renderContext.queryData`, clave `WishlistSortedFiltered`; o `IWishlistService/GetWishlist`.
 
 ## Correcciones tras el MVP
-- `ajaxgetasyncconfig` devuelve SOLO `data.webapi_token`, sin steamid. El steamid64 propio es el campo `sub` del JWT del token (se decodifica en local, ver `steamIdFromToken`).
+- El steamid64 propio es el campo `sub` del JWT de la cookie (se decodifica en local, ver `steamIdFromToken`).
+- **Dic-2026**: el rediseño del storefront retiró `GET /pointssummary/ajaxgetasyncconfig` (ahora devuelve HTML). El token se obtiene de la cookie `steamLoginSecure`; el content script ya no llama a ese endpoint.
 - El miniprofile (`persona_name`, `avatar_url`) sí da nombre y avatar de cada miembro.
 - La wishlist lanza el error de React #418 (hidratación) con y sin la extensión: no es nuestro.
 - Un content script de la extensión puede llamar a `api.steampowered.com` sin problemas de CORS (verificado en E2E).

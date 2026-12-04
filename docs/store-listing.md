@@ -22,6 +22,6 @@ Fuentes: `store/icon.svg` (icono) y `store/promo.html` (carteles). Si cambias el
 
 ## Pendiente para publicar
 - Política de privacidad: escrita en [PRIVACY.md](../PRIVACY.md) (es/en). URL para la ficha, una vez subida a `main`: https://github.com/Sethyrus/steam-wishlist-family-owned/blob/main/PRIVACY.md. Si cambia el comportamiento de la extensión (otros dominios, otros datos guardados), hay que actualizarla y cambiar la fecha.
-- Formulario de prácticas de datos y justificación de permisos (`storage` y el content script en la wishlist).
+- Formulario de prácticas de datos y justificación de permisos (`storage`, `cookies`, acceso a `store.steampowered.com` y el content script en la wishlist).
 - Textos de la ficha. Hoy la interfaz está solo en español; para público global habría que internacionalizar (`_locales`).
 - Cuenta de desarrollador y declaración de trader/no-trader (UE).

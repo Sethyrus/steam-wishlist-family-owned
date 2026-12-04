@@ -73,8 +73,8 @@ Más detalle en [docs/SPEC.md](docs/SPEC.md), [docs/steam-api.md](docs/steam-api
 
 - Solo se ejecuta en `store.steampowered.com/wishlist/*` y habla únicamente con Steam, desde tu navegador y con tu propia sesión.
 - Sin backend, analítica ni telemetría. No envía nada a terceros.
-- El token de acceso de Steam **nunca se guarda**. Solo se cachea (`storage.local`) la biblioteca familiar: appids, nombres y avatares públicos de tu familia.
-- No pide `host_permissions`, solo `storage`.
+- El token de sesión de Steam (cookie `steamLoginSecure`) **nunca se guarda**: solo se lee en memoria para autenticar las consultas. Solo se cachea (`storage.local`) la biblioteca familiar: appids, nombres y avatares públicos de tu familia.
+- Pide `storage`, `cookies` y acceso únicamente a `store.steampowered.com` (para leer esa cookie de sesión). No accede a otros sitios.
 
 Política completa en [PRIVACY.md](PRIVACY.md). Detalles técnicos y cómo informar de una vulnerabilidad en [SECURITY.md](SECURITY.md).
 
