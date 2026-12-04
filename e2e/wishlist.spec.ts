@@ -22,18 +22,24 @@ test.beforeAll(async () => {
 });
 test.afterAll(async () => ctx?.close());
 
+/** La cookie HttpOnly `steamLoginSecure` (`steamid||jwt`) sirve como access_token de la WebAPI. */
+async function sessionToken(): Promise<string> {
+  const cookie = (await ctx.cookies('https://store.steampowered.com/')).find((c) => c.name === 'steamLoginSecure');
+  if (!cookie) throw new Error('falta la cookie steamLoginSecure en .e2e-profile: ejecuta npm run e2e:login');
+  return decodeURIComponent(cookie.value).split('||').pop()!;
+}
+
 /** Verdad independiente de la extensión: appids que tiene algún familiar que no soy yo. */
 async function groundTruth(): Promise<Set<string>> {
   await page.goto('https://store.steampowered.com/', { waitUntil: 'domcontentloaded' });
-  const ids = await page.evaluate(async () => {
-    const cfg = (await (await fetch('/pointssummary/ajaxgetasyncconfig')).json()).data;
-    const t = cfg.webapi_token;
-    const me = JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub;
+  const t = await sessionToken();
+  const ids = await page.evaluate(async (token) => {
+    const me = JSON.parse(atob(token.split('.')[1]!.replace(/-/g, '+').replace(/_/g, '/'))).sub;
     const api = 'https://api.steampowered.com/IFamilyGroupsService';
-    const gid = (await (await fetch(`${api}/GetFamilyGroupForUser/v1/?access_token=${t}`)).json()).response.family_groupid;
-    const apps = (await (await fetch(`${api}/GetSharedLibraryApps/v1/?access_token=${t}&family_groupid=${gid}&include_own=true&include_excluded=true&include_free=false&include_non_games=false`)).json()).response.apps;
+    const gid = (await (await fetch(`${api}/GetFamilyGroupForUser/v1/?access_token=${token}`)).json()).response.family_groupid;
+    const apps = (await (await fetch(`${api}/GetSharedLibraryApps/v1/?access_token=${token}&family_groupid=${gid}&include_own=true&include_excluded=true&include_free=false&include_non_games=false`)).json()).response.apps;
     return apps.filter((a: any) => a.owner_steamids.some((o: string) => o !== String(me))).map((a: any) => String(a.appid));
-  });
+  }, t);
   return new Set(ids);
 }
 
@@ -95,12 +101,12 @@ test('los badges se colocan siempre junto al título, no junto al precio', async
 
 test('el panel de familia cuenta bien, se abre y se puede refrescar', async () => {
   const truth = await groundTruth();
-  const wishlist: string[] = await page.evaluate(async () => {
-    const t = (await (await fetch('/pointssummary/ajaxgetasyncconfig')).json()).data.webapi_token;
-    const me = JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub;
-    const r = await (await fetch(`https://api.steampowered.com/IWishlistService/GetWishlist/v1/?access_token=${t}&steamid=${me}`)).json();
+  const t = await sessionToken();
+  const wishlist: string[] = await page.evaluate(async (token) => {
+    const me = JSON.parse(atob(token.split('.')[1]!.replace(/-/g, '+').replace(/_/g, '/'))).sub;
+    const r = await (await fetch(`https://api.steampowered.com/IWishlistService/GetWishlist/v1/?access_token=${token}&steamid=${me}`)).json();
     return r.response.items.map((i: any) => String(i.appid));
-  });
+  }, t);
   const expected = wishlist.filter((id) => truth.has(id)).length;
 
   await page.goto('https://store.steampowered.com/wishlist/', { waitUntil: 'networkidle' });

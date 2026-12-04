@@ -5,6 +5,7 @@ export default defineConfig({
   manifest: {
     name: 'Steam Wishlist · Family Owned',
     description: 'Marca en tu wishlist los juegos que ya tiene alguien de tu Familia de Steam',
-    permissions: ['storage'],
+    permissions: ['storage', 'cookies'],
+    host_permissions: ['https://store.steampowered.com/*'],
   },
 });

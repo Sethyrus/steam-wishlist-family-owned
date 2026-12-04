@@ -3,9 +3,12 @@ import { DATA_VERSION, type FamilyData, type MemberProfile, type SharedApp } fro
 
 type Fetch = typeof fetch;
 
+/** Devuelve el JWT de sesión de la tienda, o null si no hay sesión. */
+export type TokenProvider = () => Promise<string | null>;
+
 const API = 'https://api.steampowered.com/IFamilyGroupsService';
 
-/** El webapi_token es un JWT; su campo `sub` es el steamid64 del usuario. */
+/** El token de sesión es un JWT; su campo `sub` es el steamid64 del usuario. */
 export function steamIdFromToken(token: string): string | null {
   try {
     const part = token.split('.')[1];
@@ -18,11 +21,26 @@ export function steamIdFromToken(token: string): string | null {
   }
 }
 
-/** Devuelve null si el usuario no está logueado. */
-export async function fetchToken(f: Fetch = fetch): Promise<{ token: string; self: string } | null> {
-  const res = await f('/pointssummary/ajaxgetasyncconfig', { credentials: 'include' });
-  if (!res.ok) return null;
-  const token = (await res.json().catch(() => null))?.data?.webapi_token;
+/**
+ * La cookie `steamLoginSecure` de la tienda es `steamid||JWT` (a veces URL-encoded).
+ * Ese JWT (`aud: ["web:store"]`) sirve como `access_token` de la WebAPI de Steam.
+ * Desde el rediseño de dic-2026 el antiguo endpoint `ajaxgetasyncconfig` devuelve HTML,
+ * así que el token se lee de la propia cookie (en el background, porque es HttpOnly).
+ */
+export function parseSessionCookie(value: string | null | undefined): string | null {
+  if (!value) return null;
+  try {
+    const decoded = decodeURIComponent(value);
+    const token = (decoded.includes('||') ? decoded.split('||').pop() : decoded)?.trim();
+    return token && steamIdFromToken(token) ? token : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Devuelve null si no hay sesión de Steam. El proveedor lo resuelve el background. */
+export async function fetchToken(provider: TokenProvider): Promise<{ token: string; self: string } | null> {
+  const token = await provider();
   const self = token ? steamIdFromToken(token) : null;
   return token && self ? { token, self } : null;
 }
@@ -63,8 +81,8 @@ export async function fetchProfile(steamid: string, f: Fetch = fetch): Promise<M
 }
 
 /** Una ronda completa: token → grupo → biblioteca → perfiles. null si no hay sesión o grupo. */
-export async function fetchFamilyData(f: Fetch = fetch): Promise<FamilyData | null> {
-  const auth = await fetchToken(f);
+export async function fetchFamilyData(f: Fetch, provider: TokenProvider): Promise<FamilyData | null> {
+  const auth = await fetchToken(provider);
   if (!auth) return null;
   const group = await fetchFamilyGroup(auth.token, f);
   if (!group) return null;
@@ -77,8 +95,8 @@ export async function fetchFamilyData(f: Fetch = fetch): Promise<FamilyData | nu
 }
 
 /** appids de la wishlist del usuario logueado. null si no hay sesión. */
-export async function fetchOwnWishlist(f: Fetch = fetch): Promise<string[] | null> {
-  const auth = await fetchToken(f);
+export async function fetchOwnWishlist(f: Fetch, provider: TokenProvider): Promise<string[] | null> {
+  const auth = await fetchToken(provider);
   if (!auth) return null;
   const res = await f(`https://api.steampowered.com/IWishlistService/GetWishlist/v1/?access_token=${auth.token}&steamid=${auth.self}`);
   if (!res.ok) throw new Error(`GetWishlist ${res.status}`);
