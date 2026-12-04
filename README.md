@@ -10,6 +10,7 @@ Hasta ahora solo podías saberlo entrando en la ficha de cada juego. Con esta ex
 - Cada juego de la wishlist que ya tiene un familiar muestra una pastilla azul con su **avatar y nombre**. Si Steam excluye el juego del préstamo familiar, lo indica.
 - En tu propia wishlist aparece abajo a la derecha el botón **👪 Familia (N)**, que abre un panel con todos esos juegos y sus dueños.
 - El botón **↻** vuelve a consultar a Steam; si no, los datos se refrescan solos cada 6 horas.
+- Interfaz en español, inglés, francés, italiano y alemán. Se adapta al idioma del navegador y puedes cambiarla desde el panel **👪 Familia**.
 
 > Proyecto personal y no oficial. No está afiliado ni respaldado por Valve. "Steam" es marca registrada de Valve Corporation.
 
@@ -73,7 +74,7 @@ Más detalle en [docs/SPEC.md](docs/SPEC.md), [docs/steam-api.md](docs/steam-api
 
 - Solo se ejecuta en `store.steampowered.com/wishlist/*` y habla únicamente con Steam, desde tu navegador y con tu propia sesión.
 - Sin backend, analítica ni telemetría. No envía nada a terceros.
-- El token de sesión de Steam (cookie `steamLoginSecure`) **nunca se guarda**: solo se lee en memoria para autenticar las consultas. Solo se cachea (`storage.local`) la biblioteca familiar: appids, nombres y avatares públicos de tu familia.
+- El token de sesión de Steam (cookie `steamLoginSecure`) **nunca se guarda**: solo se lee en memoria para autenticar las consultas. Solo se guardan en `storage.local` la caché de la biblioteca familiar (appids, nombres y avatares públicos de tu familia) y tu preferencia de idioma de la interfaz.
 - Pide `storage`, `cookies` y acceso únicamente a `store.steampowered.com` (para leer esa cookie de sesión). No accede a otros sitios.
 
 Política completa en [PRIVACY.md](PRIVACY.md). Detalles técnicos y cómo informar de una vulnerabilidad en [SECURITY.md](SECURITY.md).

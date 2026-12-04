@@ -20,6 +20,7 @@ La wishlist de Steam no indica qué juegos ya tiene alguien de tu Familia de Ste
 9. Panel flotante "👪 Familia (N)" solo en la wishlist propia: lista wishlist ∩ familia con avatares, y botón ↻ de refresco manual.
 10. Los badges muestran avatares; solo se aceptan avatares `https://` y los textos de Steam nunca se insertan como HTML.
 11. La extensión solo pide `storage`, `cookies` y acceso a `https://store.steampowered.com/*` (para leer la cookie de sesión); no pide acceso a otros sitios.
+12. La interfaz está en es/en/fr/it/de; por defecto sigue el idioma del navegador y se puede cambiar desde el panel; la preferencia persiste en `storage.local`.
 
 ## Fuera de alcance
 Amigos, Firefox, publicación en tiendas, app de escritorio de Steam.

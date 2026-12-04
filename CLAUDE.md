@@ -19,4 +19,5 @@ Extensión MV3 (WXT + TypeScript) para Chrome/Chromium, de uso personal. En `sto
 - Todo texto/URL que venga de Steam (nombres, avatares) se inserta con `textContent`/`src` validado, nunca con `innerHTML`.
 - No ocultar filas de la wishlist con CSS (lista virtualizada).
 - La cookie de sesión (`steamLoginSecure`, HttpOnly) solo se lee en el background con `browser.cookies` (permisos `cookies` + `host_permissions` de `store.steampowered.com`) y se usa en memoria; nunca se guarda ni se loguea. No añadir otros `host_permissions`.
+- Todo texto visible al usuario va en `src/locales/<lang>.ts` y se lee con `t()` de `src/lib/i18n.ts`; el idioma se elige en el panel (preferencia `uiLocale` en `storage.local`). No hardcodear cadenas de UI. El manifest se localiza con `public/_locales/<lang>/messages.json`.
 - Referencia: `docs/SPEC.md`, `docs/steam-api.md`, `docs/PLAN.md`, `docs/adr/`.

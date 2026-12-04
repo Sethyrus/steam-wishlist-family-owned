@@ -22,7 +22,7 @@ Solo funciona en `https://store.steampowered.com/wishlist/*`. Para mostrarte qu�
 Estas peticiones van **únicamente a servidores de Valve**: `store.steampowered.com`, `api.steampowered.com` y `steamcommunity.com`. No hay ninguna petición a otros dominios.
 
 ### Qué se guarda
-En el almacenamiento local de la extensión (`storage.local`, solo en tu navegador) se guarda una caché con: tu steamid, los appids y nombres de los juegos de la biblioteca familiar, y para cada familiar su steamid, nombre público y URL de avatar. Sirve para no repetir las consultas: se considera caducada a las 6 horas y se reemplaza al refrescar (botón ↻) o al volver a cargar con la caché caducada. No hay otro almacenamiento.
+En el almacenamiento local de la extensión (`storage.local`, solo en tu navegador) se guarda una caché con: tu steamid, los appids y nombres de los juegos de la biblioteca familiar, y para cada familiar su steamid, nombre público y URL de avatar. Sirve para no repetir las consultas: se considera caducada a las 6 horas y se reemplaza al refrescar (botón ↻) o al volver a cargar con la caché caducada. También se guarda tu preferencia de idioma de la interfaz (`uiLocale`). No hay otro almacenamiento.
 
 La **cookie de sesión** (`steamLoginSecure`) y su token solo se usan en memoria durante las peticiones: **nunca se guardan ni se registran**.
 
@@ -30,7 +30,7 @@ La **cookie de sesión** (`steamLoginSecure`) y su token solo se usan en memoria
 Con nadie. Los datos no salen de tu navegador, salvo las propias peticiones a Steam descritas arriba, que Steam ya conoce porque las haces tú con tu sesión. No se venden, ceden ni usan para publicidad, perfilado ni ningún otro fin ajeno al funcionamiento de la extensión.
 
 ### Permisos
-- `storage`: guardar la caché descrita.
+- `storage`: guardar la caché descrita y tu preferencia de idioma.
 - `cookies` y acceso a `https://store.steampowered.com/*`: leer tu cookie de sesión `steamLoginSecure` para autenticar las peticiones a la API de Steam. Se usa solo en memoria y nunca se guarda ni se registra.
 - Ejecución en `https://store.steampowered.com/wishlist/*`: es el único sitio donde actúa.
 - No pide acceso a otros sitios, historial ni pestañas, y no ejecuta código remoto.
@@ -65,7 +65,7 @@ It only runs on `https://store.steampowered.com/wishlist/*`. To show which wishl
 These requests go **only to Valve's servers**: `store.steampowered.com`, `api.steampowered.com` and `steamcommunity.com`. No other domain is contacted.
 
 ### What is stored
-The extension's local storage (`storage.local`, in your browser only) keeps a cache with: your steamid, the app IDs and names of the family library games, and for each family member their steamid, public name and avatar URL. It avoids repeating requests: it is considered expired after 6 hours and is replaced on refresh (↻ button) or on the next load once expired. Nothing else is stored.
+The extension's local storage (`storage.local`, in your browser only) keeps a cache with: your steamid, the app IDs and names of the family library games, and for each family member their steamid, public name and avatar URL. It avoids repeating requests: it is considered expired after 6 hours and is replaced on refresh (↻ button) or on the next load once expired. It also keeps your interface language preference (`uiLocale`). Nothing else is stored.
 
 Steam's **session cookie** (`steamLoginSecure`) and its token are only held in memory while requests run: **they are never stored or logged**.
 
@@ -73,7 +73,7 @@ Steam's **session cookie** (`steamLoginSecure`) and its token are only held in m
 Nobody. Data never leaves your browser except for the requests to Steam described above, which you make yourself with your own session. It is not sold, transferred or used for advertising, profiling, or any purpose unrelated to the extension's function.
 
 ### Permissions
-- `storage`: to keep the cache described above.
+- `storage`: to keep the cache described above and your language preference.
 - `cookies` and access to `https://store.steampowered.com/*`: to read your `steamLoginSecure` session cookie and authenticate requests to Steam's API. It is only held in memory and never stored or logged.
 - Execution on `https://store.steampowered.com/wishlist/*`: the only site where it acts.
 - It requests no access to other sites, history or tabs, and runs no remote code.
